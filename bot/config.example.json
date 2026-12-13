@@ -1,0 +1,14 @@
+{
+  "poll_seconds": 60,
+  "min_price": 0.95,
+  "max_price": 0.99,
+  "min_fill_usd": 100,
+  "max_stake_usd": 500,
+  "min_volume_usd": 5000,
+  "past_end_max_days": 7,
+  "exclude_tags": ["sports", "esports", "crypto", "weather"],
+  "exclude_keywords": ["tweet", "# of posts", "post ", "posts ", "temperature", "person of the year", "mention", "say "],
+  "level_b_exclude_tags": ["elections", "election"],
+  "price_check_after_minutes": 5,
+  "db_path": "bot/scanner.db"
+}

@@ -2,3 +2,5 @@ backtest/out/
 __pycache__/
 .env
 *.key
+bot/config.json
+bot/*.db
