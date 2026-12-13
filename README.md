@@ -15,15 +15,20 @@ python -m bot.scanner run      # 持续运行（默认每 60 秒）
 python -m bot.scanner report   # 模拟盘报表
 ```
 
-## Telegram 推送（可选）
-1. 在 Telegram 找 @BotFather，`/newbot` 创建机器人，拿到 token
-2. 给你的机器人发一条消息，然后打开 `https://api.telegram.org/bot<token>/getUpdates` 找到 `chat.id`
-3. 运行前设置环境变量（不要写进代码或提交到仓库）：
-   ```bash
-   export TELEGRAM_BOT_TOKEN=...
-   export TELEGRAM_CHAT_ID=...
-   ```
-没设置时只在终端打印。
+## 通知（邮件 / 微信 / LINE / Telegram，可同时开多个）
+```bash
+cp .env.example .env        # 填上你要用的渠道；.env 不会提交到仓库
+python -m bot.scanner test-notify   # 发一条测试消息
+```
+| 渠道 | 怎么拿到配置 | 备注 |
+|---|---|---|
+| 邮件 | 邮箱的 SMTP 地址 + 应用专用密码 / 授权码 | 最稳，免费 |
+| 微信 · PushPlus | pushplus.plus 微信扫码 → token | 免费每天 200 条，推荐 |
+| 微信 · Server酱 | sct.ftqq.com 微信扫码 → SendKey | 免费每天 5 条 |
+| LINE | LINE Developers 建 Messaging API channel → token + 你的 user ID | LINE Notify 已于 2025 年停止服务 |
+| Telegram | @BotFather 建机器人 → token + chat id | |
+
+没配置任何渠道时只在终端打印。
 
 ## 提醒分级
 - 🟢 **A**：UMA 已提案（挑战期通常 2 小时）

@@ -6,6 +6,7 @@
   python -m bot.scanner once      扫一次
   python -m bot.scanner run       每 poll_seconds 秒扫一次，一直运行
   python -m bot.scanner report    查看模拟盘：提醒过的机会、5 分钟后还能不能买、最终输赢
+  python -m bot.scanner test-notify  发一条测试消息到已配置的通知渠道（邮件 / 微信 / LINE / Telegram）
 
 候选分两级：
   A：UMA 已提案（结果已上报，挑战期通常 2 小时）
@@ -153,7 +154,8 @@ def scan_once(cfg: dict, con: sqlite3.Connection) -> int:
             f"≤{cfg['max_price']} 可买：${cost:,.0f}（{shares:,.0f} 股，均价 {avg:.4f}）\n"
             f"预计利润：${profit:,.2f}（{100 * profit / cost:.2f}%），已扣估算手续费 ${fee:.2f}\n"
             f"截止：{(m.get('endDate') or '')[:16]}   成交额 ${float(m.get('volumeNum') or 0):,.0f}\n"
-            f"{url}"
+            f"{url}",
+            title=f"{'🟢' if level == 'A' else '🟡'} Polymarket 机会 {100 * profit / cost:.1f}%：{m['question'][:60]}",
         )
     return new
 
@@ -186,7 +188,10 @@ def follow_up(cfg: dict, con: sqlite3.Connection) -> None:
         con.execute("UPDATE alerts SET resolved=1, won=?, resolved_at=? WHERE id=?", (won, time.time(), r["id"]))
         con.commit()
         if not won:
-            notify.send(f"🔴 模拟盘亏损：{r['question']}\n押 {r['outcome']} @ {r['avg_price']:.4f}，结果输了\n{r['url']}")
+            notify.send(
+                f"🔴 模拟盘亏损：{r['question']}\n押 {r['outcome']} @ {r['avg_price']:.4f}，结果输了\n{r['url']}",
+                title=f"🔴 模拟盘亏损：{r['question'][:60]}",
+            )
 
 
 def report(con: sqlite3.Connection) -> None:
@@ -222,7 +227,7 @@ def report(con: sqlite3.Connection) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["once", "run", "report"])
+    ap.add_argument("cmd", choices=["once", "run", "report", "test-notify"])
     ap.add_argument("--config")
     a = ap.parse_args()
     cfg = load_config(a.config)
@@ -231,6 +236,12 @@ def main() -> None:
     if a.cmd == "report":
         report(con)
         return
+    if a.cmd == "test-notify":
+        ch = notify.enabled()
+        print("已配置的通知渠道：", "、".join(ch) or "无（只打印到终端）")
+        notify.send("✅ Polymarket 扫描器测试消息：收到这条说明通知配置成功。", title="Polymarket 扫描器测试")
+        return
+    print("通知渠道：", "、".join(notify.enabled()) or "无（只打印到终端）", flush=True)
     while True:
         t0 = time.time()
         try:
