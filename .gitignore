@@ -1,0 +1,4 @@
+backtest/out/
+__pycache__/
+.env
+*.key
